@@ -1,4 +1,5 @@
 name: Build SHOOTER Android APK
+# Rebuild after mobile controls, corpse rendering, and graphics updates
 on:
   workflow_dispatch:
   push:
