@@ -1,5 +1,5 @@
 name: Build SHOOTER Android APK
-# Rebuild after fitted doorway frames and aligned door panels
+# Rebuild after camera-relative joystick movement and inward-shifted touch controls
 on:
   workflow_dispatch:
   push:
