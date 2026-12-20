@@ -4,7 +4,7 @@ const root=document.querySelector('#game');
 // Retro 1990s-inspired 3D shooter look: chunky geometry, pixelated output, flat shading and distance haze.
 const scene=new THREE.Scene();scene.background=new THREE.Color('#829eae');scene.fog=new THREE.Fog('#829eae',34,125);
 const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.1,240);camera.position.set(0,1.7,18);scene.add(camera);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(1);let renderScale=.30;function resizePixelRenderer(){renderer.setSize(Math.max(240,Math.floor(innerWidth*renderScale)),Math.max(160,Math.floor(innerHeight*renderScale)),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.imageRendering='pixelated';}resizePixelRenderer();renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));let renderScale=.85;function resizePixelRenderer(){renderer.setSize(Math.max(320,Math.floor(innerWidth*renderScale)),Math.max(200,Math.floor(innerHeight*renderScale)),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.imageRendering='auto';}resizePixelRenderer();renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;root.appendChild(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xd6e0e3,0x3b4038,1.35);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffe5b8,1.45);sun.position.set(-28,42,24);scene.add(sun);
 // Lightweight low-poly cloud clusters to replace the empty flat sky.
 const cloudMaterial=new THREE.MeshLambertMaterial({color:0xe7edf0,flatShading:true});
@@ -22,9 +22,9 @@ for(let i=0;i<18;i++){
  cloud.position.set(x,y,z);scene.add(cloud);
 }
 const graphicsQuality=document.querySelector('#graphics-quality');
-function applyGraphicsQuality(){const q=graphicsQuality?.value||'low';const settings={low:{scale:.30,far:108,fog:88,hemi:1.35,sun:false},medium:{scale:.42,far:180,fog:125,hemi:1.65,sun:true},high:{scale:.62,far:240,fog:180,hemi:1.75,sun:true}}[q]||{scale:.30,far:108,fog:88,hemi:1.35,sun:false};renderScale=settings.scale;camera.far=settings.far;camera.updateProjectionMatrix();scene.fog.far=settings.fog;hemi.intensity=settings.hemi;sun.visible=settings.sun;resizePixelRenderer();}
+function applyGraphicsQuality(){const q=graphicsQuality?.value||'high';const settings={low:{scale:.45,far:125,fog:105,hemi:1.45,sun:false},medium:{scale:.68,far:210,fog:165,hemi:1.7,sun:true},high:{scale:.9,far:280,fog:235,hemi:1.9,sun:true}}[q]||{scale:.9,far:280,fog:235,hemi:1.9,sun:true};renderScale=settings.scale;camera.far=settings.far;camera.updateProjectionMatrix();scene.fog.far=settings.fog;hemi.intensity=settings.hemi;sun.visible=settings.sun;resizePixelRenderer();}
 // Restore the player's saved graphics choice before the first frame, not only when Settings is opened.
-try{const savedSettings=JSON.parse(localStorage.getItem('shooter-controls-v1')||'null');if(savedSettings?.quality&&graphicsQuality)graphicsQuality.value=savedSettings.quality;}catch(e){}
+try{const savedSettings=JSON.parse(localStorage.getItem('shooter-controls-v1')||'null');if(savedSettings?.quality&&graphicsQuality)graphicsQuality.value=savedSettings.quality==='low'?'high':savedSettings.quality;}catch(e){}
 applyGraphicsQuality();
 
 const mats={asphalt:new THREE.MeshLambertMaterial({color:'#303438',flatShading:true}),concrete:new THREE.MeshLambertMaterial({color:'#99968b',flatShading:true}),grass:new THREE.MeshLambertMaterial({color:'#4b6247',flatShading:true}),brick:new THREE.MeshLambertMaterial({color:'#9b8c78',flatShading:true}),trim:new THREE.MeshLambertMaterial({color:'#d0c5ad',flatShading:true}),glass:new THREE.MeshLambertMaterial({color:'#3c5964'}),dark:new THREE.MeshLambertMaterial({color:'#171c20'}),yellow:new THREE.MeshLambertMaterial({color:'#c5a447'}),green:new THREE.MeshLambertMaterial({color:'#82968a'}),wood:new THREE.MeshLambertMaterial({color:'#70543d'}),hallway:new THREE.MeshLambertMaterial({color:'#967052'}),enemy:new THREE.MeshLambertMaterial({color:'#788f78',flatShading:true})};
@@ -627,7 +627,7 @@ document.querySelector('#close-settings').onclick=()=>{settingsPanel.hidden=true
 for(const el of [volumeControl,sizeControl,opacityControl])el.addEventListener('input',applyControlSettings);graphicsQuality.addEventListener('change',()=>{applyGraphicsQuality();saveControlSettings();announce('Graphics set to '+graphicsQuality.options[graphicsQuality.selectedIndex].text+'.');});
 moveControl.addEventListener('change',()=>{controlMoveMode=moveControl.checked;announce(controlMoveMode?'Drag the control buttons to reposition them.':'Control positioning locked.');applyControlSettings();});
 document.querySelector('#save-controls').onclick=()=>{saveControlSettings();controlMoveMode=false;moveControl.checked=false;applyControlSettings();announce('Control layout saved.');};
-document.querySelector('#reset-controls').onclick=()=>{try{localStorage.removeItem('shooter-controls-v1');}catch(e){}for(const el of document.querySelectorAll('#controls button,#joystick')){el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';}volumeControl.value=22;sizeControl.value=100;opacityControl.value=75;graphicsQuality.value='low';applyGraphicsQuality();moveControl.checked=false;controlMoveMode=false;applyControlSettings();announce('Controls reset.');};
+document.querySelector('#reset-controls').onclick=()=>{try{localStorage.removeItem('shooter-controls-v1');}catch(e){}for(const el of document.querySelectorAll('#controls button,#joystick')){el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';}volumeControl.value=22;sizeControl.value=100;opacityControl.value=75;graphicsQuality.value='high';applyGraphicsQuality();moveControl.checked=false;controlMoveMode=false;applyControlSettings();announce('Controls reset.');};
 for(const el of document.querySelectorAll('#controls button,#joystick')){
  let drag=null;
  el.addEventListener('pointerdown',e=>{if(!controlMoveMode)return;drag={x:e.clientX,y:e.clientY,left:el.getBoundingClientRect().left,top:el.getBoundingClientRect().top};el.setPointerCapture(e.pointerId);e.stopPropagation();});
@@ -641,11 +641,12 @@ function shoot(){if(!active||!intro||performance.now()-lastShot<([650,115,300][w
  if(enemy.hideSpot)hideReservations.delete(enemy.hideSpot);
  // Leave a flat pixel-art body on the floor instead of deleting the defeated character.
  enemy.g.visible=false;
- const corpseMaterial=new THREE.MeshBasicMaterial({map:enemy.sprite.material.map,transparent:true,alphaTest:.08,side:THREE.DoubleSide,depthWrite:false});
- const corpse=new THREE.Mesh(new THREE.PlaneGeometry(1.48,2.55),corpseMaterial);
+ const corpseMaterial=new THREE.MeshBasicMaterial({map:enemy.sprite.material.map,transparent:true,alphaTest:.04,side:THREE.DoubleSide,depthWrite:false,depthTest:false});
+ const corpse=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.8),corpseMaterial);
  corpse.rotation.x=-Math.PI/2;
  corpse.rotation.z=(Math.random()-.5)*.24;
- corpse.position.set(enemy.g.position.x,enemy.home.y+.035,enemy.g.position.z);
+ corpse.position.set(enemy.g.position.x,enemy.home.y+.095,enemy.g.position.z);
+ corpse.renderOrder=20;
  scene.add(corpse);
  // A simple pixelated blood pool/splatter decal beneath the body.
  if(!window.__shooterBloodTexture){
@@ -710,30 +711,35 @@ renderer.domElement.addEventListener('pointercancel',endLook);
 renderer.domElement.addEventListener('lostpointercapture',endLook);
 
 const joy=document.querySelector('#joystick');
+const joyThumb=document.createElement('span');joyThumb.id='joystick-thumb';joy.appendChild(joyThumb);
 let moveX=0,moveZ=0,joyPointerId=null;
 function updateJoystick(e){
  const r=joy.getBoundingClientRect();
  if(!r.width||!r.height)return;
- let x=(e.clientX-(r.left+r.width/2))/(r.width/2);
- let z=(e.clientY-(r.top+r.height/2))/(r.height/2);
+ let x=(e.clientX-(r.left+r.width/2))/(r.width*.34);
+ let z=(e.clientY-(r.top+r.height/2))/(r.height*.34);
  const length=Math.hypot(x,z);
  if(length>1){x/=length;z/=length;}
+ const magnitude=Math.hypot(x,z);
+ if(magnitude<.12){x=0;z=0;}else{const adjusted=(magnitude-.12)/.88;x*=adjusted/magnitude;z*=adjusted/magnitude;}
  moveX=x;moveZ=z;
+ joyThumb.style.transform='translate(calc(-50% + '+(x*34)+'px),calc(-50% + '+(z*34)+'px))';
 }
 function releaseJoystick(e){
  if(joyPointerId!==e.pointerId)return;
  joyPointerId=null;moveX=0;moveZ=0;
+ joyThumb.style.transform='translate(-50%,-50%)';
 }
 joy.addEventListener('pointerdown',e=>{
- unlockAudio();if(!active||joyPointerId!==null)return;
- e.preventDefault();e.stopPropagation();
+ if(!active||joyPointerId!==null)return;
+ e.preventDefault();e.stopImmediatePropagation();unlockAudio();
  joyPointerId=e.pointerId;
  try{joy.setPointerCapture(e.pointerId);}catch(err){}
  updateJoystick(e);
 });
 joy.addEventListener('pointermove',e=>{
  if(joyPointerId!==e.pointerId)return;
- e.preventDefault();e.stopPropagation();updateJoystick(e);
+ e.preventDefault();e.stopImmediatePropagation();updateJoystick(e);
 });
 joy.addEventListener('pointerup',releaseJoystick);
 joy.addEventListener('pointercancel',releaseJoystick);
@@ -800,7 +806,7 @@ function blocked(x,z,floorY=currentFloor*lowerY,hideType=''){
   if(z < -82 && z > -16 && (x < -40 || x > 52)) return true;
   return false;
 }
-let last=performance.now(),nextFootstep=0;function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;if(active){camera.rotation.order='YXZ';if(cinematic){camera.fov=82;camera.updateProjectionMatrix();updateCinematic(now);camera.rotation.set(player.pitch,player.yaw,0);}else{hud.hidden=false;camera.fov=THREE.MathUtils.lerp(camera.fov,aiming?54:82,Math.min(1,dt*10));camera.updateProjectionMatrix();weaponRecoil=THREE.MathUtils.lerp(weaponRecoil,0,Math.min(1,dt*13));weaponRig.position.set(.42,aiming?-.48:-.38+weaponRecoil*.035,aiming?-.92:-.82+weaponRecoil*.16);weaponRig.rotation.x=-weaponRecoil*.12;camera.rotation.set(player.pitch,player.yaw,0);if(!carExit){const t=THREE.MathUtils.clamp((now-exitStarted)/3800,0,1);const open=THREE.MathUtils.clamp(t/.22,0,1);const exit=THREE.MathUtils.clamp((t-.25)/.5,0,1);const close=THREE.MathUtils.clamp((t-.78)/.2,0,1);playerCar.passengerDoor.rotation.y=-1.12*open*(1-close);camera.position.set(2.5*exit,1.7,30+Math.sin(exit*Math.PI)*.25);if(t>=1){playerCar.passengerDoor.rotation.y=0;carExit=true;announce('Go to the trunk. Tap USE to open it, then USE again to collect your weapons.');}}else{const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-moveZ;const str=(keys.has('d')?1:0)-(keys.has('a')?1:0)+moveX;const speed=aiming?5.2:7;if(intro&&(Math.abs(f)+Math.abs(str)>.18)&&now>nextFootstep){sound('step');nextFootstep=now+390;}const nx=camera.position.x+(Math.sin(player.yaw)*f+Math.cos(player.yaw)*str)*speed*dt;const nz=camera.position.z+(-Math.cos(player.yaw)*f+Math.sin(player.yaw)*str)*speed*dt;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;if(!intro)pickupGroup.rotation.y=Math.sin(now*.001)*.025;}}}
+let last=performance.now(),nextFootstep=0;function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;if(active){camera.rotation.order='YXZ';if(cinematic){camera.fov=82;camera.updateProjectionMatrix();updateCinematic(now);camera.rotation.set(player.pitch,player.yaw,0);}else{hud.hidden=false;camera.fov=THREE.MathUtils.lerp(camera.fov,aiming?54:82,Math.min(1,dt*10));camera.updateProjectionMatrix();weaponRecoil=THREE.MathUtils.lerp(weaponRecoil,0,Math.min(1,dt*13));weaponRig.position.set(.42,aiming?-.48:-.38+weaponRecoil*.035,aiming?-.92:-.82+weaponRecoil*.16);weaponRig.rotation.x=-weaponRecoil*.12;camera.rotation.set(player.pitch,player.yaw,0);if(!carExit){const t=THREE.MathUtils.clamp((now-exitStarted)/3800,0,1);const open=THREE.MathUtils.clamp(t/.22,0,1);const exit=THREE.MathUtils.clamp((t-.25)/.5,0,1);const close=THREE.MathUtils.clamp((t-.78)/.2,0,1);playerCar.passengerDoor.rotation.y=-1.12*open*(1-close);camera.position.set(2.5*exit,1.7,30+Math.sin(exit*Math.PI)*.25);if(t>=1){playerCar.passengerDoor.rotation.y=0;carExit=true;announce('Go to the trunk. Tap USE to open it, then USE again to collect your weapons.');}}else{let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-moveZ;let str=(keys.has('d')?1:0)-(keys.has('a')?1:0)+moveX;const inputLength=Math.hypot(f,str);if(inputLength>1){f/=inputLength;str/=inputLength;}const speed=aiming?5.2:7;if(intro&&(Math.abs(f)+Math.abs(str)>.18)&&now>nextFootstep){sound('step');nextFootstep=now+390;}const nx=camera.position.x+(Math.sin(player.yaw)*f+Math.cos(player.yaw)*str)*speed*dt;const nz=camera.position.z+(-Math.cos(player.yaw)*f+Math.sin(player.yaw)*str)*speed*dt;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;if(!intro)pickupGroup.rotation.y=Math.sin(now*.001)*.025;}}}
 if(active&&!cinematic)for(const e of enemies){if(!e.alive)continue;
   const dx=e.g.position.x-camera.position.x,dz=e.g.position.z-camera.position.z,dist=Math.hypot(dx,dz);
   // Never manually hide living enemies by distance. The old 68-unit cutoff made them
