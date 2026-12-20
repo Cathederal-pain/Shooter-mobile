@@ -96,12 +96,20 @@ function room(x,z,w,d,name,y=0){
  const side=(w-opening)/2;
  if(side>.16){wall(x-(opening/2+side/2),z+d/2,side,.22,3.2,y);wall(x+(opening/2+side/2),z+d/2,side,.22,3.2,y);}
  // Hinged door panel across the south-facing doorway.
- const doorWidth=Math.min(1.72,opening-.12);
+ // Fit the leaf to the actual framed opening, with a small clearance on every side.
+ const doorWidth=opening-.22;
+ const doorHeight=2.98;
+ const frameZ=z+d/2-.015;
+ // Matching jambs and header make the opening read as one complete doorway.
+ box(x-opening/2+.055,y+1.6,frameZ,.11,3.2,.16,mats.trim);
+ box(x+opening/2-.055,y+1.6,frameZ,.11,3.2,.16,mats.trim);
+ box(x,y+3.13,frameZ,opening,.14,.16,mats.trim);
  const door=new THREE.Group();
- door.position.set(x-doorWidth/2,y+1.3,z+d/2);
- const leaf=box(doorWidth/2,0,0,doorWidth,2.6,.16,mats.wood,door);
- box(doorWidth/2,0,-.095,doorWidth-.12,2.42,.035,mats.trim,door);
- box(doorWidth-.22,0,-.12,.055,.2,.055,mats.yellow,door);
+ door.position.set(x-doorWidth/2,y+doorHeight/2,z+d/2+.035);
+ const leaf=box(doorWidth/2,0,0,doorWidth,doorHeight,.14,mats.wood,door);
+ box(doorWidth/2,0,-.078,doorWidth-.16,doorHeight-.22,.035,mats.trim,door);
+ // Handle sits close to the free edge, away from the hinge.
+ box(doorWidth-.16,0,-.115,.055,.18,.055,mats.yellow,door);
  scene.add(door);
  const locked=(doors.length%4===2);
  doors.push({group:door,leaf,room:name||'Room',x,z:z+d/2,y,doorWidth,open:false,locked,destroyed:false,health:3});

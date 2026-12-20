@@ -1,5 +1,5 @@
 name: Build SHOOTER Android APK
-# Rebuild after mobile controls, corpse rendering, and graphics updates
+# Rebuild after fitted doorway frames and aligned door panels
 on:
   workflow_dispatch:
   push:
